@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>懒勇者 LazyHero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══ 桌面侧边栏（移动端隐藏）══ -->
+  <aside id="desktop-sidebar">
+    <div class="sidebar-header">
+      <span class="game-title">懒勇者</span>
+      <button class="icon-btn" id="d-btn-settings" title="设置">⚙</button>
+    </div>
+
+    <canvas id="d-char-canvas" width="64" height="96"></canvas>
+
+    <div class="sidebar-char-meta">
+      <div class="char-name" id="d-char-name">无名勇者</div>
+      <div class="level-row">Lv.<span id="d-char-level">1</span></div>
+      <div class="xp-wrap">
+        <div class="xp-bar-bg">
+          <div class="xp-bar-fill" id="d-xp-fill" style="width:0%"></div>
+        </div>
+        <div class="xp-label" id="d-xp-label">0 / 100</div>
+      </div>
+      <div class="tickets-row">
+        <span class="ticket-ico">🎫</span>
+        <span id="d-tickets-display">3</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="sidebar-nav-btn active" data-view="main">
+        <span class="snav-ico">⚔️</span>
+        <span class="snav-lbl">主界面</span>
+      </button>
+      <button class="sidebar-nav-btn snav-add" data-view="add">
+        <span class="snav-ico">＋</span>
+        <span class="snav-lbl">添加任务</span>
+      </button>
+      <button class="sidebar-nav-btn" data-view="wardrobe">
+        <span class="snav-ico">👗</span>
+        <span class="snav-lbl">衣橱</span>
+      </button>
+      <button class="sidebar-nav-btn" data-view="gacha">
+        <span class="snav-ico">🎰</span>
+        <span class="snav-lbl">扭蛋</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ 内容区域 ══ -->
+  <div id="content-area">
+
+    <!-- ── VIEW: 主界面 ── -->
+    <div class="view active" id="view-main">
+      <header class="top-bar mobile-only">
+        <span class="game-title">懒勇者</span>
+        <button class="icon-btn" id="btn-settings" title="设置">⚙</button>
+      </header>
+
+      <div class="main-body">
+        <!-- 左列：角色（移动端显示） -->
+        <div class="char-col mobile-only">
+          <canvas id="char-canvas" width="64" height="96"></canvas>
+          <div class="char-meta">
+            <div class="char-name" id="char-name">无名勇者</div>
+            <div class="level-row">Lv.<span id="char-level">1</span></div>
+            <div class="xp-wrap">
+              <div class="xp-bar-bg">
+                <div class="xp-bar-fill" id="xp-fill" style="width:0%"></div>
+              </div>
+              <div class="xp-label" id="xp-label">0 / 100</div>
+            </div>
+            <div class="tickets-row">
+              <span class="ticket-ico">🎫</span>
+              <span id="tickets-display">3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任务列 -->
+        <div class="task-col">
+          <div class="no-task" id="no-task">
+            <div class="no-task-zzz">💤</div>
+            <div class="no-task-msg">暂无任务</div>
+            <div class="no-task-sub">点击 ＋ 添加正在拖延的事</div>
+          </div>
+
+          <div class="task-active hidden" id="task-active">
+            <div class="task-header">
+              <span class="task-title-text" id="task-title-text"></span>
+              <button class="micro-btn danger" id="btn-clear-task" title="放弃此任务">✕</button>
+            </div>
+            <div class="task-progress-bar-wrap">
+              <div class="task-progress-bar-bg">
+                <div class="task-progress-bar-fill" id="task-progress-fill" style="width:0%"></div>
+              </div>
+              <span class="task-progress-label" id="task-progress-label">0/0</span>
+            </div>
+            <ul class="steps-ul" id="steps-ul"></ul>
+          </div>
+        </div>
+      </div>
+    </div><!-- #view-main -->
+
+
+    <!-- ── VIEW: 添加任务 ── -->
+    <div class="view hidden" id="view-add">
+      <header class="top-bar">
+        <button class="back-btn" data-back="main">←</button>
+        <span class="view-title">拆解拖延</span>
+      </header>
+
+      <div class="add-body">
+        <label class="field-label">你在拖延什么？</label>
+        <textarea
+          id="task-input"
+          class="pix-textarea"
+          rows="3"
+          placeholder="例：写那份一直没写的报告……"
+        ></textarea>
+
+        <div class="apikey-block">
+          <label class="field-label">Anthropic API Key <span class="muted">（存于本地）</span></label>
+          <div class="apikey-row">
+            <input type="password" id="apikey-input" class="pix-input" placeholder="sk-ant-...">
+            <button class="icon-btn" id="btn-toggle-key" title="显示/隐藏">👁</button>
+          </div>
+        </div>
+
+        <button class="pix-btn primary wide" id="btn-breakdown">
+          <span id="breakdown-label">拆解它！</span>
+        </button>
+
+        <div class="loading-msg hidden" id="loading-msg">
+          正在把你逼得没有借口……
+        </div>
+
+        <div class="error-msg hidden" id="error-msg"></div>
+
+        <div class="steps-preview hidden" id="steps-preview">
+          <div class="preview-header">拆解结果 <span class="muted">（可调难度）</span></div>
+          <ul class="preview-ul" id="preview-ul"></ul>
+          <button class="pix-btn primary wide" id="btn-confirm-task">就这样，开始！</button>
+        </div>
+      </div>
+    </div><!-- #view-add -->
+
+
+    <!-- ── VIEW: 衣橱 ── -->
+    <div class="view hidden" id="view-wardrobe">
+      <header class="top-bar">
+        <span class="view-title">衣橱</span>
+      </header>
+
+      <div class="wardrobe-body">
+        <div class="wardrobe-preview-col">
+          <canvas id="wardrobe-canvas" width="64" height="96"></canvas>
+          <div class="wardrobe-char-name" id="wardrobe-char-name">无名勇者</div>
+        </div>
+
+        <div class="wardrobe-select-col">
+          <div class="slot-tabs" id="slot-tabs">
+            <button class="slot-tab active" data-slot="head">头</button>
+            <button class="slot-tab" data-slot="top">上衣</button>
+            <button class="slot-tab" data-slot="bottom">下装</button>
+            <button class="slot-tab" data-slot="back">背部</button>
+          </div>
+          <div class="items-grid" id="items-grid"></div>
+        </div>
+      </div>
+    </div><!-- #view-wardrobe -->
+
+
+    <!-- ── VIEW: 扭蛋 ── -->
+    <div class="view hidden" id="view-gacha">
+      <header class="top-bar">
+        <span class="view-title">扭蛋机</span>
+      </header>
+
+      <div class="gacha-body">
+        <div class="gacha-machine-wrap">
+          <canvas id="gacha-canvas" width="120" height="120"></canvas>
+        </div>
+
+        <div class="gacha-ticket-row">
+          🎫 剩余 <span id="gacha-tickets">3</span> 张扭蛋券
+        </div>
+
+        <button class="pix-btn primary gacha-btn" id="btn-gacha">扭一下！（-1 券）</button>
+
+        <div class="gacha-result hidden" id="gacha-result">
+          <div class="result-glow" id="result-glow"></div>
+          <canvas id="result-canvas" width="64" height="96"></canvas>
+          <div class="result-rarity-text" id="result-rarity-text"></div>
+          <div class="result-name-text" id="result-name-text"></div>
+          <div class="result-btns">
+            <button class="pix-btn small" id="btn-equip-result">立刻装备</button>
+            <button class="pix-btn small secondary" id="btn-close-result">收入仓库</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- #view-gacha -->
+
+
+    <!-- ── 底部导航（移动端）── -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn active" data-view="main">
+        <span class="nav-ico">⚔️</span>
+        <span class="nav-lbl">主界面</span>
+      </button>
+      <button class="nav-btn nav-add" data-view="add">
+        <span class="nav-plus">＋</span>
+      </button>
+      <button class="nav-btn" data-view="wardrobe">
+        <span class="nav-ico">👗</span>
+        <span class="nav-lbl">衣橱</span>
+      </button>
+      <button class="nav-btn" data-view="gacha">
+        <span class="nav-ico">🎰</span>
+        <span class="nav-lbl">扭蛋</span>
+      </button>
+    </nav>
+
+  </div><!-- #content-area -->
+
+
+  <!-- ══ 全局浮层（fixed，不受布局影响）══ -->
+  <div class="reward-toast hidden" id="reward-toast">
+    <div class="reward-toast-inner" id="reward-toast-inner"></div>
+  </div>
+
+  <div class="modal-overlay hidden" id="levelup-modal">
+    <div class="modal-box levelup-box">
+      <div class="levelup-title">⬆ 升级了！</div>
+      <div class="levelup-info" id="levelup-info"></div>
+      <div class="levelup-reward">🎫 获得 1 张扭蛋券！</div>
+      <button class="pix-btn primary" id="btn-close-levelup">太好了！</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-title">设置</div>
+      <label class="field-label">勇者名字（最多 8 字）</label>
+      <input type="text" id="settings-name" class="pix-input" maxlength="8">
+      <button class="pix-btn primary" id="btn-save-name">保存名字</button>
+      <div class="divider"></div>
+      <button class="pix-btn danger" id="btn-reset">⚠ 清空全部存档</button>
+      <button class="pix-btn secondary" id="btn-close-settings">关闭</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="confirm-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="confirm-title">确认</div>
+      <div class="confirm-msg" id="confirm-msg"></div>
+      <div class="confirm-btns">
+        <button class="pix-btn danger" id="btn-confirm-yes">确认</button>
+        <button class="pix-btn secondary" id="btn-confirm-no">取消</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script src="js/storage.js"></script>
+<script src="js/character.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
